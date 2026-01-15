@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arsip Nostalgia - 4 Pilar Kenangan</title>
+    <style>
+        /* ===== BASE & VINTAGE THEME ===== */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Times New Roman', serif;
+            background-color: #dccfb2;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            background-blend-mode: multiply;
+            color: #3d2b1f;
+            padding: 20px;
+        }
+
+        header { text-align: center; padding: 40px 0; border-bottom: 2px double #3d2b1f; margin-bottom: 30px; }
+        h1 { font-size: 3rem; text-transform: uppercase; letter-spacing: 5px; }
+        .subtitle { font-family: 'Brush Script MT', cursive; font-size: 1.5rem; color: #5a4333; }
+
+        /* ===== GRID SYSTEM ===== */
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* ===== VINTAGE CARD ===== */
+        .vintage-card {
+            background-color: #f2e8d5;
+            border: 3px solid #3d2b1f;
+            padding: 20px;
+            position: relative;
+            box-shadow: 5px 5px 0px #3d2b1f;
+            display: flex;
+            flex-direction: column;
+            min-height: 500px;
+        }
+
+        .vintage-card::after {
+            content: ''; position: absolute; inset: 5px; border: 1px solid #3d2b1f; pointer-events: none;
+        }
+
+        .member-name {
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            font-size: 1.2rem;
+            border-bottom: 2px solid #3d2b1f;
+            margin-bottom: 15px;
+            padding-bottom: 5px;
+            text-align: center;
+            color: #8b4513;
+        }
+
+        /* ===== UPLOAD AREA ===== */
+        .upload-zone {
+            border: 2px dashed #3d2b1f;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            background: rgba(255,255,255,0.2);
+            transition: 0.3s;
+            margin-bottom: 15px;
+        }
+        .upload-zone:hover { background: rgba(61, 43, 31, 0.1); }
+
+        /* ===== FILE LIST ===== */
+        .file-list {
+            flex-grow: 1;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85rem;
+            max-height: 200px;
+            overflow-y: auto;
+            margin-bottom: 15px;
+            border: 1px solid rgba(61,43,31,0.2);
+            padding: 5px;
+        }
+        .file-item {
+            padding: 3px 0;
+            border-bottom: 1px dotted #3d2b1f;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn-stamp {
+            background: #8b4513;
+            color: #f2e8d5;
+            border: none;
+            padding: 10px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+        }
+        .btn-stamp:hover { background: #3d2b1f; }
+        .btn-stamp:disabled { background: #ccc; cursor: not-allowed; }
+
+        .status-tag {
+            font-family: 'Brush Script MT', cursive;
+            color: #8b0000;
+            text-align: center;
+            font-size: 1.2rem;
+            margin-top: 10px;
+            opacity: 0.7;
+        }
+
+        .counter {
+            font-size: 0.7rem;
+            text-align: right;
+            margin-top: 5px;
+        }
+
+        footer { text-align: center; margin-top: 50px; padding: 20px; font-family: 'Courier New', monospace; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Arsip Nostalgia</h1>
+    <p class="subtitle">Empat Pilar Sejarah Desa</p>
+</header>
+
+<main class="card-grid">
+    <div class="vintage-card" id="card-1">
+        <div class="member-name">1. Siti Lu'luilmaknun</div>
+        <div class="upload-zone" onclick="document.getElementById('file-1').click()">
+            <p>📁 Klik Unggah Berkas</p>
+            <p style="font-size: 0.7rem;">(Maksimal 20 File)</p>
+        </div>
+        <input type="file" id="file-1" multiple hidden onchange="handleFiles(1)">
+        <div class="file-list" id="list-1"></div>
+        <div class="counter" id="count-1">0 / 20 Berkas</div>
+        <button class="btn-stamp" id="btn-1" onclick="saveData(1)">BERIKAN CAP VALIDITAS</button>
+        <div class="status-tag" id="status-1"></div>
+    </div>
+
+    <div class="vintage-card" id="card-2">
+        <div class="member-name">2. Mohammad Abizar Ramadhan</div>
+        <div class="upload-zone" onclick="document.getElementById('file-2').click()">
+            <p>📁 Klik Unggah Berkas</p>
+        </div>
+        <input type="file" id="file-2" multiple hidden onchange="handleFiles(2)">
+        <div class="file-list" id="list-2"></div>
+        <div class="counter" id="count-2">0 / 20 Berkas</div>
+        <button class="btn-stamp" id="btn-2" onclick="saveData(2)">BERIKAN CAP VALIDITAS</button>
+        <div class="status-tag" id="status-2"></div>
+    </div>
+
+    <div class="vintage-card" id="card-3">
+        <div class="member-name">3. M Nur Afif Ali Maghribi</div>
+        <div class="upload-zone" onclick="document.getElementById('file-3').click()">
+            <p>📁 Klik Unggah Berkas</p>
+        </div>
+        <input type="file" id="file-3" multiple hidden onchange="handleFiles(3)">
+        <div class="file-list" id="list-3"></div>
+        <div class="counter" id="count-3">0 / 20 Berkas</div>
+        <button class="btn-stamp" id="btn-3" onclick="saveData(3)">BERIKAN CAP VALIDITAS</button>
+        <div class="status-tag" id="status-3"></div>
+    </div>
+
+    <div class="vintage-card" id="card-4">
+        <div class="member-name">4. Wahyu Ramadhani</div>
+        <div class="upload-zone" onclick="document.getElementById('file-4').click()">
+            <p>📁 Klik Unggah Berkas</p>
+        </div>
+        <input type="file" id="file-4" multiple hidden onchange="handleFiles(4)">
+        <div class="file-list" id="list-4"></div>
+        <div class="counter" id="count-4">0 / 20 Berkas</div>
+        <button class="btn-stamp" id="btn-4" onclick="saveData(4)">BERIKAN CAP VALIDITAS</button>
+        <div class="status-tag" id="status-4"></div>
+    </div>
+</main>
+
+<footer>
+    <p>© 2026 Arsip Nostalgia - Data disimpan secara lokal di mesin ini.</p>
+</footer>
+
+<script>
+    // Objek untuk menyimpan data sementara sebelum di-save
+    let tempStorage = { 1: [], 2: [], 3: [], 4: [] };
+
+    // Saat halaman dimuat, ambil data dari LocalStorage
+    window.onload = function() {
+        for(let i=1; i<=4; i++) {
+            const savedData = localStorage.getItem('arsip_user_' + i);
+            if(savedData) {
+                const data = JSON.parse(savedData);
+                renderFileList(i, data.files);
+                lockCard(i, data.date);
+            }
+        }
+    };
+
+    function handleFiles(id) {
+        const fileInput = document.getElementById('file-' + id);
+        const files = Array.from(fileInput.files);
+        
+        // Cek limit 20
+        if (tempStorage[id].length + files.length > 20) {
+            alert("Maksimal 20 berkas saja!");
+            return;
+        }
+
+        files.forEach(file => {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                tempStorage[id].push({
+                    name: file.name,
+                    size: (file.size / 1024).toFixed(1) + ' KB',
+                    data: e.target.result // Base64 String
+                });
+                renderFileList(id, tempStorage[id]);
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    function renderFileList(id, files) {
+        const listDiv = document.getElementById('list-' + id);
+        const countDiv = document.getElementById('count-' + id);
+        listDiv.innerHTML = '';
+        
+        files.forEach(f => {
+            const item = document.createElement('div');
+            item.className = 'file-item';
+            item.innerHTML = `<span>📄 ${f.name}</span> <span>${f.size}</span>`;
+            listDiv.appendChild(item);
+        });
+
+        countDiv.innerText = `${files.length} / 20 Berkas`;
+    }
+
+    function saveData(id) {
+        if (tempStorage[id].length === 0) {
+            alert("Pilih file terlebih dahulu!");
+            return;
+        }
+
+        const confirmSave = confirm("Apakah Anda yakin? Setelah disimpan, arsip ini akan dikunci secara permanen dalam sejarah.");
+        
+        if (confirmSave) {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' });
+            
+            const dataToSave = {
+                files: tempStorage[id],
+                date: dateStr
+            };
+
+            // Simpan ke LocalStorage
+            localStorage.setItem('arsip_user_' + id, JSON.stringify(dataToSave));
+            lockCard(id, dateStr);
+            alert("Arsip berhasil disimpan permanen!");
+        }
+    }
+
+    function lockCard(id, date) {
+        const btn = document.getElementById('btn-' + id);
+        const status = document.getElementById('status-' + id);
+        const uploadZone = document.querySelector(`#card-${id} .upload-zone`);
+
+        btn.disabled = true;
+        btn.innerText = "TERARSIP";
+        status.innerText = "Tercatat pada " + date;
+        uploadZone.style.pointerEvents = "none";
+        uploadZone.innerHTML = "<p>🔒 AKSES DIKUNCI</p>";
+    }
+</script>
+
+</body>
+</html>

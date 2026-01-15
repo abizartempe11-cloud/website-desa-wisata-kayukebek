@@ -1,0 +1,193 @@
+!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>archive kelompok UKK</title>
+'use client'
+
+import { useState } from 'react'
+import { VintageArchiveCard } from '@/components/VintageArchiveCard'
+import { VintageStampButton } from '@/components/VintageStampButton'
+import { useToast } from '@/hooks/use-toast'
+import { Loader2 } from 'lucide-react'
+
+interface ArchiveCardData {
+  uploaderName: string
+  file: File | null
+  isLocked: boolean
+  lockedDate: string | null
+}
+
+export default function Home() {
+  const { toast } = useToast()
+  const [cards, setCards] = useState<ArchiveCardData[]>([
+    { uploaderName: '', file: null, isLocked: false, lockedDate: null },
+    { uploaderName: '', file: null, isLocked: false, lockedDate: null },
+    { uploaderName: '', file: null, isLocked: false, lockedDate: null },
+    { uploaderName: '', file: null, isLocked: false, lockedDate: null },
+  ])
+  const [isSaving, setIsSaving] = useState(false)
+
+  const handleUploaderNameChange = (index: number, name: string) => {
+    setCards((prev) =>
+      prev.map((card, i) => (i === index ? { ...card, uploaderName: name } : card)),
+    )
+  }
+
+  const handleFileSelect = (index: number, file: File | null) => {
+    setCards((prev) =>
+      prev.map((card, i) => (i === index ? { ...card, file } : card)),
+    )
+  }
+
+  const handleSaveAll = async () => {
+    const validCards = cards.filter((card) => card.uploaderName && card.file)
+
+    if (validCards.length === 0) {
+      toast({
+        title: 'Arsip Kosong',
+        description: 'Silakan isi nama dan unggah setidaknya satu dokumen',
+        variant: 'destructive',
+      })
+      return
+    }
+
+    setIsSaving(true)
+
+    try {
+      const formData = new FormData()
+
+      validCards.forEach((card, index) => {
+        const originalIndex = cards.indexOf(card)
+        formData.append(`card_${originalIndex}_name`, card.uploaderName)
+        if (card.file) {
+          formData.append(`card_${originalIndex}_file`, card.file)
+        }
+      })
+
+      const response = await fetch('/api/archives', {
+        method: 'POST',
+        body: formData,
+      })
+
+      if (!response.ok) {
+        throw new Error('Gagal menyimpan arsip')
+      }
+
+      const data = await response.json()
+
+      setCards((prev) =>
+        prev.map((card, i) => {
+          if (card.uploaderName && card.file) {
+            return {
+              ...card,
+              isLocked: true,
+              lockedDate: new Date().toISOString(),
+            }
+          }
+          return card
+        }),
+      )
+
+      toast({
+        title: 'Tercatat dalam Sejarah',
+        description: `${validCards.length} arsip telah disimpan secara permanen`,
+      })
+    } catch (error) {
+      toast({
+        title: 'Kesalahan',
+        description: 'Gagal menyimpan arsip. Silakan coba lagi.',
+        variant: 'destructive',
+      })
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  const canSave = cards.some((card) => card.uploaderName && card.file && !card.isLocked)
+
+  return (
+    <div className="min-h-screen flex flex-col vintage-background">
+      {/* Header */}
+      <header className="py-8 px-4 text-center border-b-2" style={{ borderColor: 'rgba(61, 43, 31, 0.2)' }}>
+        <h1
+          className="text-4xl md:text-5xl font-bold mb-2"
+          style={{
+            fontFamily: 'Times New Roman, serif',
+            color: '#3d2b1f',
+            textShadow: '2px 2px 0 rgba(255, 255, 255, 0.5)',
+          }}
+        >
+          Arsip Nostalgia
+        </h1>
+        <p
+          className="cursive-text text-xl md:text-2xl"
+          style={{ color: '#5a4333' }}
+        >
+          Menjaga Masa Lalu Tetap Hidup Selamanya
+        </p>
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-1 container mx-auto px-4 py-8">
+        {/* Instructions */}
+        <div
+          className="max-w-2xl mx-auto mb-8 p-6 text-center vintage-card"
+          style={{ backgroundColor: '#f2e8d5' }}
+        >
+          <p
+            className="cursive-text text-lg"
+            style={{ color: '#3d2b1f' }}
+          >
+            Selamat datang di Arsip Desa. Unggah dokumen berharga Anda untuk disimpan
+            dalam ingatan selamanya. Setiap dokumen akan diberi cap validitas dan disimpan
+            dengan tanggal yang jelas.
+          </p>
+        </div>
+
+        {/* 4-Card Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-6xl mx-auto mb-12">
+          {cards.map((card, index) => (
+            <VintageArchiveCard
+              key={index}
+              cardNumber={index + 1}
+              uploaderName={card.uploaderName}
+              onUploaderNameChange={(name) => handleUploaderNameChange(index, name)}
+              onFileSelect={(file) => handleFileSelect(index, file)}
+              isLocked={card.isLocked}
+              lockedDate={card.lockedDate}
+            />
+          ))}
+        </div>
+
+        {/* Save Section */}
+        <div className="flex flex-col items-center gap-4">
+          {canSave && (
+            <>
+              <VintageStampButton
+                onClick={handleSaveAll}
+                disabled={isSaving}
+                isSaving={isSaving}
+              />
+              <p
+                className="typewriter-text text-xs max-w-md text-center mt-8"
+                style={{ color: '#5a4333' }}
+              >
+                Dengan menekan cap validitas ini, Anda menyatakan bahwa dokumen yang
+                diunggah adalah benar dan akan disimpan secara permanen dalam sejarah.
+              </p>
+            </>
+          )}
+        </div>
+      </main>
+
+      {/* Footer */}
+      <footer className="mt-auto py-6 px-4 text-center border-t-2" style={{ borderColor: 'rgba(61, 43, 31, 0.2)' }}>
+        <p className="typewriter-text text-xs" style={{ color: '#5a4333' }}>
+          © 2026 Arsip Nostalgia — Menjaga Kenangan, Membangun Sejarah
+        </p>
+      </footer>
+    </div>
+  )
+}
